@@ -1401,7 +1401,8 @@ input[type="color"].rv-color-pick::-webkit-color-swatch { border: none; border-r
 .pg-grid-wrap { overflow-x: auto; }
 .pg-table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .pg-table th, .pg-table td { padding: 0; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-.pg-table thead th { padding: 0.4rem 0.6rem; color: var(--text-dim); font-weight: 600; }
+.pg-table thead th { padding: 0.4rem 0.6rem; color: var(--text-dim); font-weight: 600; vertical-align: bottom; }
+.pg-table .pg-dow { display: block; font-weight: 400; font-size: 11px; }
 .pg-table tfoot td, .pg-table tfoot th { padding: 0.45rem 0.6rem; font-weight: 600; color: var(--text-bright); border-bottom: none; }
 .pg-table td.pg-empty { padding: 0.45rem 0.6rem; color: var(--text-dim); opacity: 0.5; }
 .pg-table .pg-person-col { text-align: left; position: sticky; left: 0; background: var(--bg); z-index: 1; }

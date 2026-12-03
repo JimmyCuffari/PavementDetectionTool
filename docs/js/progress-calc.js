@@ -1,16 +1,18 @@
-// Progress report calculations: who created or last edited which label files, grouped into weeks or
-// months, and frame names turned into start–end ranges. Pure functions, so they run in Node too.
+// Progress report calculations: who created or last edited which label files, grouped into days,
+// weeks or months, and frame names turned into start–end ranges. Pure functions, so they run in Node too.
 
 const UPLOAD_GRACE_MS = 2 * 60 * 1000;   // an upload sets modifiedTime a moment after createdTime
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-// Start of the week (Monday 00:00, local time) or month containing `date`
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+// Start of the day, week (Monday) or month containing `date`, at 00:00 local time
 export function bucketStart(date, unit) {
   const d = new Date(date);
   d.setHours(0, 0, 0, 0);
   if (unit === 'month') d.setDate(1);
-  else d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  else if (unit === 'week') d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   return d;
 }
 
@@ -21,9 +23,14 @@ export function bucketKey(start) {
 }
 
 export function bucketLabel(start, unit) {
-  return unit === 'month'
-    ? `${MONTHS[start.getMonth()]} ${start.getFullYear()}`
-    : `${MONTHS[start.getMonth()]} ${start.getDate()}`;
+  if (unit === 'month') return `${MONTHS[start.getMonth()]} ${start.getFullYear()}`;
+  const date = `${MONTHS[start.getMonth()]} ${start.getDate()}`;
+  return unit === 'day' ? `${DAYS[start.getDay()]} ${date}` : date;
+}
+
+// How a single period reads in a sentence, e.g. 'Thu Dec 3', 'week of Nov 30', 'Dec 2026'
+export function periodName(start, unit) {
+  return unit === 'week' ? `week of ${bucketLabel(start, unit)}` : bucketLabel(start, unit);
 }
 
 // The last `count` buckets up to and including the one containing `now`, oldest first
@@ -34,7 +41,7 @@ export function buckets(count, unit, now = new Date()) {
     out.unshift(start);
     const prev = new Date(start);
     if (unit === 'month') prev.setMonth(prev.getMonth() - 1);
-    else prev.setDate(prev.getDate() - 7);
+    else prev.setDate(prev.getDate() - (unit === 'week' ? 7 : 1));
     start = bucketStart(prev, unit);   // re-normalised, so a daylight-saving change can't drift it
   }
   return out;
